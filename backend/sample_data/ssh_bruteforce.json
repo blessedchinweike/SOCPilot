@@ -1,0 +1,22 @@
+{
+  "timestamp": "2026-07-22T15:30:00Z",
+  "agent": {
+    "id": "001",
+    "name": "Ubuntu-Server"
+  },
+  "rule": {
+    "id": "5710",
+    "level": 10,
+    "description": "Multiple SSH authentication failures",
+    "mitre": {
+      "id": ["T1110"],
+      "tactic": ["Credential Access"],
+      "technique": ["Brute Force"]
+    }
+  },
+  "srcip": "192.168.1.100",
+  "decoder": {
+    "name": "sshd"
+  },
+  "full_log": "Failed password for invalid user admin from 192.168.1.100 port 45678 ssh2"
+}
