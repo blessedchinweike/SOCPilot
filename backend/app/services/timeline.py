@@ -1,31 +1,25 @@
-from app.types.timeline import TimelineEvent
+from app.timeline.builder import TimelineBuilder
 
 
-def get_timeline(incident_id: int):
+class TimelineService:
 
-    return [
-        TimelineEvent(
-            time="10:14:02",
-            event="SSH login failed",
-        ),
-        TimelineEvent(
-            time="10:14:07",
-            event="SSH login failed",
-        ),
-        TimelineEvent(
-            time="10:14:12",
-            event="SSH login failed",
-        ),
-        TimelineEvent(
-            time="10:14:18",
-            event="Correlation Engine grouped alerts",
-        ),
-        TimelineEvent(
-            time="10:14:22",
-            event="AI Investigation started",
-        ),
-        TimelineEvent(
-            time="10:14:25",
-            event="Incident created",
-        ),
-    ]
+    @staticmethod
+    def build(incident):
+        """
+        Build the investigation timeline for an incident.
+
+        This service acts as the bridge between the API
+        and the timeline engine. Later it can enrich the
+        timeline with:
+
+        • Wazuh alerts
+        • Investigation notes
+        • AI actions
+        • Response playbooks
+        • Analyst activity
+
+        """
+
+        return TimelineBuilder.build(
+            incident
+        )

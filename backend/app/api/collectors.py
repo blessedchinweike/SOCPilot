@@ -12,7 +12,7 @@ router = APIRouter(
 
 
 @router.post("/wazuh")
-def receive_wazuh_alert(
+def receive_alert(
     payload: dict,
     db: Session = Depends(get_db)
 ):

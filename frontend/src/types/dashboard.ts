@@ -1,7 +1,11 @@
 export interface DashboardData {
+
     total_alerts: number;
+
     total_incidents: number;
+
     critical_alerts: number;
+
     high_alerts: number;
 
     top_source_ips: {
@@ -20,4 +24,9 @@ export interface DashboardData {
         medium: number;
         low: number;
     };
+
+    timeline: {
+        time: string;
+        alerts: number;
+    }[];
 }

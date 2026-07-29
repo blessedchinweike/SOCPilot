@@ -15,7 +15,7 @@ async def websocket_endpoint(websocket: WebSocket):
     await websocket.send_json(
         {
             "type": "connected",
-            "message": "Welcome to SOCPilot"
+            "message": "Connected to SOCPilot Live Feed",
         }
     )
 
@@ -23,7 +23,15 @@ async def websocket_endpoint(websocket: WebSocket):
 
         while True:
 
-            await websocket.receive_text()
+            data = await websocket.receive_text()
+
+            if data == "ping":
+
+                await websocket.send_json(
+                    {
+                        "type": "pong",
+                    }
+                )
 
     except WebSocketDisconnect:
 

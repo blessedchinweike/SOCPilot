@@ -1,9 +1,23 @@
 import type { Incident } from "../types/incident";
 
-import SeverityBadge from "./SeverityBadge";
-
 interface Props {
     incident: Incident;
+}
+
+function badgeColor(severity: string) {
+    switch (severity.toLowerCase()) {
+        case "critical":
+            return "#dc2626";
+
+        case "high":
+            return "#ea580c";
+
+        case "medium":
+            return "#d97706";
+
+        default:
+            return "#16a34a";
+    }
 }
 
 function IncidentCard({ incident }: Props) {
@@ -12,35 +26,29 @@ function IncidentCard({ incident }: Props) {
             style={{
                 background: "#1e293b",
                 borderRadius: "15px",
-                padding: "30px",
                 border: "1px solid #334155",
-                marginBottom: "25px",
+                padding: "25px",
             }}
         >
             <h2
                 style={{
-                    marginBottom: "25px",
+                    marginTop: 0,
+                    marginBottom: 20,
                 }}
             >
-                🚨 Incident Information
+                🚨 Incident Overview
             </h2>
 
             <div
                 style={{
                     display: "grid",
-                    gridTemplateColumns:
-                        "repeat(auto-fit,minmax(250px,1fr))",
-                    gap: "20px",
+                    gridTemplateColumns: "1fr 1fr",
+                    gap: "18px",
                 }}
             >
                 <div>
-                    <strong>Title</strong>
-                    <p>{incident.title}</p>
-                </div>
-
-                <div>
-                    <strong>Source IP</strong>
-                    <p>{incident.source_ip}</p>
+                    <strong>ID</strong>
+                    <p>#{incident.incident_id}</p>
                 </div>
 
                 <div>
@@ -49,36 +57,36 @@ function IncidentCard({ incident }: Props) {
                 </div>
 
                 <div>
-                    <strong>Alerts</strong>
-                    <p>{incident.alerts}</p>
+                    <strong>Source IP</strong>
+                    <p>{incident.source_ip}</p>
                 </div>
 
                 <div>
-                    <strong>MITRE Technique</strong>
+                    <strong>MITRE</strong>
                     <p>{incident.mitre_technique}</p>
                 </div>
 
-                <div>
-                    <strong>MITRE Name</strong>
-                    <p>{incident.mitre_name}</p>
-                </div>
-
-                <div>
-                    <strong>MITRE Tactic</strong>
-                    <p>{incident.mitre_tactic}</p>
-                </div>
-
-                <div>
+                <div
+                    style={{
+                        gridColumn: "1 / span 2",
+                    }}
+                >
                     <strong>Severity</strong>
 
                     <div
                         style={{
-                            marginTop: "8px",
+                            marginTop: 10,
+                            display: "inline-block",
+                            background: badgeColor(
+                                incident.severity
+                            ),
+                            color: "white",
+                            padding: "6px 14px",
+                            borderRadius: "25px",
+                            fontWeight: "bold",
                         }}
                     >
-                        <SeverityBadge
-                            severity={incident.severity}
-                        />
+                        {incident.severity}
                     </div>
                 </div>
             </div>

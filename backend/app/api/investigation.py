@@ -2,12 +2,9 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
 from app.db.database import get_db
-
-from app.models.alert import Alert
-
-from app.correlation.engine import correlate
-
-from app.ai.investigation_ai import InvestigationAI
+from app.models.investigation import Investigation
+from app.services.incident_service import IncidentService
+from app.services.investigation_service import InvestigationService
 
 router = APIRouter(
     prefix="/investigation",
@@ -20,105 +17,75 @@ def investigate_all(
     db: Session = Depends(get_db),
 ):
 
-    alerts = db.query(Alert).all()
+    incidents = IncidentService.get_all(db)
 
-    incidents = correlate(alerts)
-
-    investigations = []
+    results = []
 
     for incident in incidents:
 
-        ai = InvestigationAI.investigate(
-            incident
+        investigation = InvestigationService.investigate(
+            db,
+            incident,
         )
 
-        investigations.append(
+        results.append(
             {
                 "incident": incident.model_dump(),
-
-                "risk": ai.get("risk", "Unknown"),
-
-                "confidence": ai.get(
-                    "confidence",
-                    incident.confidence,
-                ),
-
-                "summary": ai.get(
-                    "summary",
-                    "",
-                ),
-
-                "impact": ai.get(
-                    "impact",
-                    "",
-                ),
-
-                "recommendations": ai.get(
-                    "recommendations",
-                    [],
+                "risk": investigation.risk,
+                "confidence": investigation.confidence,
+                "summary": investigation.summary,
+                "impact": investigation.impact,
+                "recommendations": (
+                    investigation.recommendations.split("\n")
+                    if investigation.recommendations
+                    else []
                 ),
             }
         )
 
-    return investigations
+    return results
 
 
 @router.get("/{incident_id}")
-def investigate_one(
+def get_investigation(
     incident_id: int,
     db: Session = Depends(get_db),
 ):
 
-    alerts = db.query(Alert).all()
-
-    incidents = correlate(alerts)
-
-    incident = next(
-        (
-            i
-            for i in incidents
-            if i.incident_id == incident_id
-        ),
-        None,
+    investigation = (
+        db.query(Investigation)
+        .filter(
+            Investigation.incident_id == incident_id
+        )
+        .first()
     )
 
-    if incident is None:
+    if not investigation:
+        raise HTTPException(
+            status_code=404,
+            detail="Investigation not found",
+        )
 
+    incident = IncidentService.get_one(
+        db,
+        incident_id,
+    )
+
+    if not incident:
         raise HTTPException(
             status_code=404,
             detail="Incident not found",
         )
 
-    ai = InvestigationAI.investigate(
-        incident
-    )
-
     return {
-
         "incident": incident.model_dump(),
-
-        "risk": ai.get(
-            "risk",
-            "Unknown",
-        ),
-
-        "confidence": ai.get(
-            "confidence",
-            incident.confidence,
-        ),
-
-        "summary": ai.get(
-            "summary",
-            "",
-        ),
-
-        "impact": ai.get(
-            "impact",
-            "",
-        ),
-
-        "recommendations": ai.get(
-            "recommendations",
-            [],
+        "risk": investigation.risk,
+        "confidence": investigation.confidence,
+        "summary": investigation.summary,
+        "impact": investigation.impact,
+        "recommendations": (
+            investigation.recommendations.split("\n")
+            if investigation.recommendations
+            else []
         ),
     }

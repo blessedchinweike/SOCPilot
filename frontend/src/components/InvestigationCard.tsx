@@ -1,133 +1,388 @@
 import type { Investigation } from "../types/investigation";
-import SeverityBadge from "./SeverityBadge";
-import ConfidenceBar from "./ConfidenceBar";
+
 
 interface Props {
     investigation: Investigation;
 }
 
-function InvestigationCard({ investigation }: Props) {
+
+
+function riskColor(risk:string){
+
+    switch(risk.toLowerCase()){
+
+        case "critical":
+            return "#dc2626";
+
+        case "high":
+            return "#ea580c";
+
+        case "medium":
+            return "#d97706";
+
+        default:
+            return "#22c55e";
+
+    }
+
+}
+
+
+
+
+function InvestigationCard({
+    investigation
+}: Props){
+
+
     return (
+
         <div
+
             style={{
-                background: "#1e293b",
-                borderRadius: "15px",
-                padding: "30px",
-                border: "1px solid #334155",
+
+                background:"#1e293b",
+
+                border:
+                "1px solid #334155",
+
+                borderRadius:"18px",
+
+                padding:"25px"
+
             }}
+
         >
+
+
+
             <h2
                 style={{
-                    marginBottom: "25px",
+                    marginTop:0,
+                    marginBottom:"25px"
                 }}
             >
-                🤖 AI Investigation Report
+
+                🤖 SOCPilot AI Investigation
+
             </h2>
 
+
+
+
+
+            {/* AI DECISION */}
+
             <div
+
                 style={{
-                    display: "grid",
-                    gridTemplateColumns:
-                        "repeat(auto-fit,minmax(280px,1fr))",
-                    gap: "30px",
+
+                    background:"#0f172a",
+
+                    padding:"20px",
+
+                    borderRadius:"14px",
+
+                    marginBottom:"25px"
+
                 }}
+
             >
-                <div>
-                    <h3>AI Assessment</h3>
 
-                    <ConfidenceBar
-                        value={investigation.confidence}
-                    />
+                <h3
+                    style={{
+                        color:"#38bdf8"
+                    }}
+                >
 
-                    <div
+                    🧠 AI Decision
+
+                </h3>
+
+
+
+                <div
+                    style={{
+                        display:"flex",
+                        gap:"15px",
+                        flexWrap:"wrap"
+                    }}
+                >
+
+
+                    <span
+
                         style={{
-                            marginTop: "25px",
+
+                            background:
+                            riskColor(
+                                investigation.risk
+                            ),
+
+                            padding:
+                            "8px 18px",
+
+                            borderRadius:
+                            "20px",
+
+                            fontWeight:"bold"
+
+                        }}
+
+                    >
+
+                        {investigation.risk}
+
+                    </span>
+
+
+
+                    <span
+                        style={{
+                            color:"#22c55e",
+                            fontWeight:"bold"
                         }}
                     >
-                        <strong>Risk Level</strong>
 
-                        <div
-                            style={{
-                                marginTop: "10px",
-                            }}
-                        >
-                            <SeverityBadge
-                                severity={investigation.risk}
-                            />
-                        </div>
-                    </div>
+                        Confidence:
+                        {" "}
+                        {investigation.confidence}%
+
+                    </span>
+
+
                 </div>
+
+
             </div>
 
-            <hr
-                style={{
-                    margin: "30px 0",
-                    borderColor: "#334155",
-                }}
-            />
 
-            <h3>🧠 AI Summary</h3>
 
-            <p
-                style={{
-                    lineHeight: 1.8,
-                    color: "#cbd5e1",
-                }}
-            >
-                {investigation.summary}
-            </p>
 
-            <h3
-                style={{
-                    marginTop: "30px",
-                }}
-            >
-                💥 Potential Impact
-            </h3>
 
-            <p
-                style={{
-                    lineHeight: 1.8,
-                    color: "#cbd5e1",
-                }}
-            >
-                {investigation.impact}
-            </p>
-
-            <h3
-                style={{
-                    marginTop: "30px",
-                    marginBottom: "20px",
-                }}
-            >
-                ✅ Recommended Actions
-            </h3>
+            {/* MITRE */}
 
             <div
                 style={{
-                    display: "grid",
-                    gap: "15px",
+                    marginBottom:"25px"
                 }}
             >
-                {investigation.recommendations.map(
-                    (item, index) => (
-                        <div
-                            key={index}
-                            style={{
-                                background: "#0f172a",
-                                padding: "16px",
-                                borderRadius: "10px",
-                                borderLeft:
-                                    "4px solid #22c55e",
-                            }}
-                        >
-                            ✅ {item}
-                        </div>
-                    )
-                )}
+
+                <h3
+                    style={{
+                        color:"#38bdf8"
+                    }}
+                >
+
+                    🎯 MITRE ATT&CK Mapping
+
+                </h3>
+
+
+
+                <div
+                    style={{
+                        background:"#0f172a",
+                        padding:"18px",
+                        borderRadius:"12px"
+                    }}
+                >
+
+                    <p>
+
+                        Technique:
+                        <strong>
+                            {" "}
+                            {
+                            investigation.incident
+                            .mitre_technique
+                            }
+                        </strong>
+
+                    </p>
+
+
+                    <p>
+
+                        Name:
+                        <strong>
+                            {" "}
+                            {
+                            investigation.incident
+                            .mitre_name
+                            }
+                        </strong>
+
+                    </p>
+
+
+                    <p>
+
+                        Tactic:
+                        <strong>
+                            {" "}
+                            {
+                            investigation.incident
+                            .mitre_tactic
+                            }
+                        </strong>
+
+                    </p>
+
+
+                </div>
+
+
             </div>
+
+
+
+
+
+
+
+            {/* SUMMARY */}
+
+            <div
+                style={{
+                    marginBottom:"25px"
+                }}
+            >
+
+                <h3
+                    style={{
+                        color:"#38bdf8"
+                    }}
+                >
+
+                    🔍 AI Analysis Summary
+
+                </h3>
+
+
+                <p
+                    style={{
+
+                        color:"#cbd5e1",
+
+                        lineHeight:1.8
+
+                    }}
+                >
+
+                    {investigation.summary}
+
+                </p>
+
+
+            </div>
+
+
+
+
+
+
+
+            {/* IMPACT */}
+
+            <div
+                style={{
+                    marginBottom:"25px"
+                }}
+            >
+
+                <h3
+                    style={{
+                        color:"#38bdf8"
+                    }}
+                >
+
+                    ⚠️ Business Impact
+
+                </h3>
+
+
+
+                <div
+                    style={{
+                        background:"#111827",
+                        padding:"18px",
+                        borderRadius:"12px",
+                        color:"#cbd5e1"
+                    }}
+                >
+
+                    {investigation.impact}
+
+
+                </div>
+
+
+            </div>
+
+
+
+
+
+
+
+            {/* RECOMMENDATIONS */}
+
+            <div>
+
+                <h3
+                    style={{
+                        color:"#38bdf8"
+                    }}
+                >
+
+                    🛡 Recommended Actions
+
+                </h3>
+
+
+
+                <ul
+                    style={{
+
+                        color:"#cbd5e1",
+
+                        lineHeight:1.8
+
+                    }}
+                >
+
+                {
+                    investigation.recommendations.map(
+                        (item,index)=>(
+
+                            <li
+                                key={index}
+                            >
+                                {item}
+                            </li>
+
+                        )
+                    )
+                }
+
+
+                </ul>
+
+
+            </div>
+
+
+
+
         </div>
+
+
     );
+
+
 }
+
+
 
 export default InvestigationCard;

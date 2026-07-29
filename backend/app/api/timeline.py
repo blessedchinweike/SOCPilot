@@ -1,15 +1,10 @@
-from fastapi import APIRouter
-from fastapi import Depends
-from fastapi import HTTPException
-
+from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
 from app.db.database import get_db
 
-from app.models.alert import Alert
-
-from app.correlation.engine import correlate
-from app.timeline.builder import TimelineBuilder
+from app.services.incident_service import IncidentService
+from app.services.timeline import TimelineService
 
 router = APIRouter(
     prefix="/timeline",
@@ -23,17 +18,10 @@ def get_timeline(
     db: Session = Depends(get_db),
 ):
 
-    alerts = db.query(Alert).all()
-
-    incidents = correlate(alerts)
-
-    incident = None
-
-    for i in incidents:
-
-        if i.incident_id == incident_id:
-            incident = i
-            break
+    incident = IncidentService.get_one(
+        db,
+        incident_id,
+    )
 
     if incident is None:
 
@@ -42,8 +30,6 @@ def get_timeline(
             detail="Incident not found",
         )
 
-    timeline = TimelineBuilder.build(
+    return TimelineService.build(
         incident
     )
-
-    return timeline

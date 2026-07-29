@@ -1,6 +1,6 @@
 from fastapi import APIRouter
 
-from app.services.threat_intel import lookup_ip
+from app.services.threat_intel import ThreatIntelService
 
 router = APIRouter(
     prefix="/threat-intel",
@@ -10,4 +10,5 @@ router = APIRouter(
 
 @router.get("/{ip}")
 def threat_lookup(ip: str):
-    return lookup_ip(ip)
+
+    return ThreatIntelService.lookup(ip)

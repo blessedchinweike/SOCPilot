@@ -4,147 +4,380 @@ interface Props {
     intel: ThreatIntel;
 }
 
+function reputationColor(rep: string) {
+
+    switch (rep.toLowerCase()) {
+
+        case "malicious":
+            return "#ef4444";
+
+        case "suspicious":
+            return "#f97316";
+
+        case "unknown":
+            return "#eab308";
+
+        default:
+            return "#22c55e";
+
+    }
+
+}
+
+function abuseColor(score: number) {
+
+    if (score >= 75) return "#ef4444";
+
+    if (score >= 40) return "#f97316";
+
+    return "#22c55e";
+
+}
+
 function ThreatIntelCard({ intel }: Props) {
+
     return (
+
         <div
             style={{
-                background: "#1e293b",
-                padding: "25px",
-                borderRadius: "15px",
+                background:
+                    "linear-gradient(145deg,#1e293b,#111827)",
+
+                borderRadius: "18px",
+
+                padding: "28px",
+
                 border: "1px solid #334155",
-                color: "white",
+
+                boxShadow:
+                    "0 12px 30px rgba(0,0,0,.35)",
             }}
         >
+
             <h2
                 style={{
+                    marginTop: 0,
+                    color: "white",
                     marginBottom: "25px",
                 }}
             >
                 🌍 Threat Intelligence
             </h2>
 
-            <table
-                style={{
-                    width: "100%",
-                    borderSpacing: "0 12px",
-                }}
-            >
-                <tbody>
-                    <tr>
-                        <td><strong>IP</strong></td>
-                        <td>{intel.ip}</td>
-                    </tr>
-
-                    <tr>
-                        <td><strong>Country</strong></td>
-                        <td>🇳🇬 {intel.country}</td>
-                    </tr>
-
-                    <tr>
-                        <td><strong>City</strong></td>
-                        <td>{intel.city}</td>
-                    </tr>
-
-                    <tr>
-                        <td><strong>Organization</strong></td>
-                        <td>{intel.organization}</td>
-                    </tr>
-
-                    <tr>
-                        <td><strong>ASN</strong></td>
-                        <td>{intel.asn}</td>
-                    </tr>
-
-                    <tr>
-                        <td><strong>Reputation</strong></td>
-                        <td>{intel.reputation}</td>
-                    </tr>
-
-                    <tr>
-                        <td><strong>VPN</strong></td>
-                        <td>{intel.vpn ? "✅ Yes" : "❌ No"}</td>
-                    </tr>
-
-                    <tr>
-                        <td><strong>TOR</strong></td>
-                        <td>{intel.tor ? "✅ Yes" : "❌ No"}</td>
-                    </tr>
-
-                    <tr>
-                        <td><strong>Blacklisted</strong></td>
-                        <td>
-                            {intel.blacklisted ? "🚨 Yes" : "✅ No"}
-                        </td>
-                    </tr>
-                </tbody>
-            </table>
-
             <div
                 style={{
-                    marginTop: "25px",
+                    display: "grid",
+                    gridTemplateColumns: "1fr 1fr",
+                    gap: "18px",
+                    marginBottom: "28px",
                 }}
             >
-                <strong>Threat Score</strong>
 
                 <div
                     style={{
-                        background: "#334155",
-                        height: "12px",
-                        borderRadius: "15px",
-                        marginTop: "10px",
-                        overflow: "hidden",
+                        background: "#0f172a",
+                        borderRadius: "14px",
+                        padding: "16px",
                     }}
                 >
+
                     <div
                         style={{
-                            width: `${intel.abuse_score}%`,
-                            background: "#ef4444",
-                            height: "100%",
+                            color: "#94a3b8",
+                            fontSize: "13px",
                         }}
-                    />
+                    >
+                        IP Address
+                    </div>
+
+                    <div
+                        style={{
+                            color: "#38bdf8",
+                            fontWeight: "bold",
+                            marginTop: "8px",
+                        }}
+                    >
+                        {intel.ip}
+                    </div>
+
                 </div>
 
                 <div
                     style={{
-                        marginTop: "8px",
+                        background: "#0f172a",
+                        borderRadius: "14px",
+                        padding: "16px",
                     }}
                 >
-                    {intel.abuse_score}%
+
+                    <div
+                        style={{
+                            color: "#94a3b8",
+                            fontSize: "13px",
+                        }}
+                    >
+                        Reputation
+                    </div>
+
+                    <div
+                        style={{
+                            marginTop: "10px",
+                        }}
+                    >
+
+                        <span
+                            style={{
+                                background:
+                                    reputationColor(
+                                        intel.reputation
+                                    ),
+
+                                color: "white",
+
+                                padding:
+                                    "6px 16px",
+
+                                borderRadius:
+                                    "999px",
+
+                                fontWeight: 700,
+                            }}
+                        >
+                            {intel.reputation}
+                        </span>
+
+                    </div>
+
                 </div>
+
             </div>
 
             <div
                 style={{
-                    marginTop: "30px",
+                    display: "flex",
+                    flexDirection: "column",
+                    gap: "16px",
+                    color: "#cbd5e1",
                 }}
             >
-                <strong>Open Ports</strong>
+
+                <div>
+                    <strong>🌍 Location</strong>
+
+                    <div
+                        style={{
+                            marginTop: "6px",
+                        }}
+                    >
+                        {intel.city}, {intel.country}
+                    </div>
+                </div>
+
+                <div>
+                    <strong>🏢 Organization</strong>
+
+                    <div
+                        style={{
+                            marginTop: "6px",
+                        }}
+                    >
+                        {intel.organization}
+                    </div>
+                </div>
+
+                <div>
+                    <strong>📡 ASN</strong>
+
+                    <div
+                        style={{
+                            marginTop: "6px",
+                        }}
+                    >
+                        {intel.asn}
+                    </div>
+                </div>
+
+                <div>
+
+                    <strong>
+                        🚨 Abuse Score
+                    </strong>
+
+                    <div
+                        style={{
+                            marginTop: "12px",
+
+                            background: "#0f172a",
+
+                            height: "14px",
+
+                            borderRadius: "999px",
+
+                            overflow: "hidden",
+                        }}
+                    >
+
+                        <div
+                            style={{
+                                width:
+                                    `${intel.abuse_score}%`,
+
+                                height: "100%",
+
+                                background:
+                                    abuseColor(
+                                        intel.abuse_score
+                                    ),
+
+                                transition:
+                                    ".8s",
+                            }}
+                        />
+
+                    </div>
+
+                    <div
+                        style={{
+                            marginTop: "8px",
+
+                            color:
+                                abuseColor(
+                                    intel.abuse_score
+                                ),
+
+                            fontWeight: 700,
+                        }}
+                    >
+                        {intel.abuse_score}/100
+                    </div>
+
+                </div>
 
                 <div
                     style={{
                         display: "flex",
                         gap: "10px",
-                        marginTop: "10px",
                         flexWrap: "wrap",
                     }}
                 >
-                    {intel.open_ports.map((port) => (
-                        <span
-                            key={port}
-                            style={{
-                                background: "#0f172a",
-                                padding: "8px 15px",
-                                borderRadius: "8px",
-                                border: "1px solid #475569",
-                            }}
-                        >
-                            {port}
-                        </span>
-                    ))}
+
+                    <span
+                        style={{
+                            padding:
+                                "6px 12px",
+
+                            borderRadius:
+                                "999px",
+
+                            background:
+                                intel.vpn
+                                    ? "#22c55e"
+                                    : "#334155",
+
+                            color: "white",
+                        }}
+                    >
+                        VPN
+                    </span>
+
+                    <span
+                        style={{
+                            padding:
+                                "6px 12px",
+
+                            borderRadius:
+                                "999px",
+
+                            background:
+                                intel.tor
+                                    ? "#ef4444"
+                                    : "#334155",
+
+                            color: "white",
+                        }}
+                    >
+                        TOR
+                    </span>
+
+                    <span
+                        style={{
+                            padding:
+                                "6px 12px",
+
+                            borderRadius:
+                                "999px",
+
+                            background:
+                                intel.blacklisted
+                                    ? "#ef4444"
+                                    : "#22c55e",
+
+                            color: "white",
+                        }}
+                    >
+                        {intel.blacklisted
+                            ? "Blacklisted"
+                            : "Clean"}
+                    </span>
+
                 </div>
+
+                <div>
+
+                    <strong>
+                        🔓 Open Ports
+                    </strong>
+
+                    <div
+                        style={{
+                            display: "flex",
+                            flexWrap: "wrap",
+                            gap: "10px",
+                            marginTop: "12px",
+                        }}
+                    >
+
+                        {intel.open_ports.map(
+                            port => (
+
+                                <span
+                                    key={port}
+                                    style={{
+                                        background:
+                                            "#0f172a",
+
+                                        padding:
+                                            "8px 14px",
+
+                                        borderRadius:
+                                            "999px",
+
+                                        border:
+                                            "1px solid #334155",
+
+                                        color:
+                                            "#38bdf8",
+
+                                        fontWeight:
+                                            "bold",
+                                    }}
+                                >
+                                    {port}
+                                </span>
+
+                            )
+                        )}
+
+                    </div>
+
+                </div>
+
             </div>
+
         </div>
+
     );
+
 }
 
 export default ThreatIntelCard;
