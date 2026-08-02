@@ -1,4 +1,4 @@
-from app.ai.provider import AIProvider
+from app.ai.ollama import Ollama
 from app.response.playbooks import PLAYBOOKS
 from app.response.models import ResponsePlan
 
@@ -30,7 +30,7 @@ Risk:
 Recommend the best response in one paragraph.
 """
 
-        reason = AIProvider.generate(prompt)
+        reason = Ollama.generate(prompt)
 
         return ResponsePlan(
             incident_id=incident.id,

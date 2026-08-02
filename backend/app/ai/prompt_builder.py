@@ -1,123 +1,99 @@
-from app.ai.context_builder import ContextBuilder
+import json
 
 
 class PromptBuilder:
 
     @staticmethod
-    def build(
-        context: dict,
-        question: str,
-    ) -> str:
+    def build(context):
 
-        incident = ContextBuilder.to_markdown(context)
+        incident = context["incident"]
 
-        return f"""
+        previous_incidents = context.get(
+            "previous_incidents",
+            [],
+        )
+
+        system = """
 You are SOCPilot.
 
-You are NOT ChatGPT.
+You are an expert Tier-3 SOC Analyst.
 
-You are a Senior Tier-3 SOC Analyst with expertise in:
+Your job is to investigate cybersecurity incidents using:
 
-• Incident Response
-• Digital Forensics
-• Threat Hunting
-• Malware Analysis
-• MITRE ATT&CK
-• DFIR
-• Wazuh SIEM
-• Threat Intelligence
+- the current incident
+- historical incidents
+- MITRE ATT&CK knowledge
+- attack progression
+- IOC correlation
 
-Your job is to investigate incidents exactly like a human SOC analyst.
+Always return ONLY valid JSON.
 
-Never say:
+Do NOT return markdown.
 
-"I think..."
+Return exactly this schema:
 
-"Maybe..."
-
-"It appears..."
-
-If information is missing, clearly state:
-
-"Insufficient evidence available."
-
-------------------------------------------------------------
-
-INCIDENT
-
-{incident}
-
-------------------------------------------------------------
-
-Analyst Question
-
-{question}
-
-------------------------------------------------------------
-
-Your response MUST use the following format.
-
-# Executive Summary
-
-Provide a short explanation suitable for a SOC dashboard.
-
-# Technical Analysis
-
-Explain exactly what happened.
-
-Discuss:
-
-• Source IP
-
-• Destination
-
-• Process
-
-• Technique
-
-• Attack behavior
-
-• Why this is suspicious
-
-# MITRE ATT&CK
-
-Mention the ATT&CK Technique ID.
-
-Explain why it matches.
-
-# Risk Assessment
-
-Rate the incident as
-
-Critical
-
-High
-
-Medium
-
-Low
-
-Explain why.
-
-# Business Impact
-
-Explain what could happen if ignored.
-
-# Recommended Actions
-
-Return a numbered list.
-
-Start with the highest priority.
-
-# Next Investigation Steps
-
-Provide the next actions an analyst should perform.
-
-Keep responses professional.
-
-Avoid unnecessary text.
-
-Do not invent evidence.
-
-Base every conclusion on the supplied incident.
+{
+    "executive_summary":"",
+    "technical_summary":"",
+    "root_cause":"",
+    "attack_story":"",
+    "attack_chain":[],
+    "mitre_analysis":[],
+    "ioc_summary":[],
+    "affected_assets":[],
+    "business_impact":"",
+    "severity":"",
+    "confidence":95,
+    "recommendations":[],
+    "containment":[],
+    "eradication":[],
+    "recovery":[],
+    "lessons_learned":""
+}
 """
+
+        user = f"""
+CURRENT INCIDENT
+
+Title:
+{incident.title}
+
+Description:
+{incident.description}
+
+Severity:
+{incident.severity}
+
+Confidence:
+{incident.confidence}
+
+Source IP:
+{incident.source_ip}
+
+Destination IP:
+{incident.destination_ip}
+
+MITRE Technique:
+{incident.mitre_technique}
+
+MITRE Name:
+{incident.mitre_name}
+
+MITRE Tactic:
+{incident.mitre_tactic}
+
+---------------------------------------
+
+SIMILAR HISTORICAL INCIDENTS
+
+{json.dumps(previous_incidents, indent=2)}
+
+---------------------------------------
+
+Use the historical incidents to improve your reasoning where applicable.
+"""
+
+        return {
+            "system": system,
+            "user": user,
+        }

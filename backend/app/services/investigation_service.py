@@ -1,19 +1,18 @@
 from sqlalchemy.orm import Session
 
-from app.ai.investigation_ai import InvestigationAI
 from app.models.investigation import Investigation
-from app.services.threat_intel import ThreatIntelService
-from app.services.memory_service import MemoryService
+from app.models.incident import Incident
+from app.services.timeline import TimelineService
+
 
 class InvestigationService:
 
     @staticmethod
-    def investigate(
+    def create(
         db: Session,
-        incident,
-    ):
+        incident: Incident,
+    ) -> Investigation:
 
-        # Check if an investigation already exists
         existing = (
             db.query(Investigation)
             .filter(
@@ -25,45 +24,123 @@ class InvestigationService:
         if existing:
             return existing
 
-        # Retrieve Threat Intelligence
-        intel = ThreatIntelService.lookup(
-            incident.source_ip
-        )
-
-        # Run AI Investigation
-        ai = InvestigationAI.investigate(
-            incident=incident,
-            threat_intel=intel,
-        )
-
-        # Save Investigation
         investigation = Investigation(
             incident_id=incident.id,
-            risk=ai.get(
-                "risk",
-                "Unknown",
+
+            executive_summary=(
+                f"Investigation opened for {incident.title}"
             ),
-            confidence=ai.get(
-                "confidence",
-                incident.confidence,
-            ),
-            summary=ai.get(
-                "summary",
-                "",
-            ),
-            impact=ai.get(
-                "impact",
-                "",
-            ),
-            recommendations="\n".join(
-                ai.get(
-                    "recommendations",
-                    [],
-                )
-            ),
+
+            technical_analysis="Pending AI analysis",
+
+            attack_story="",
+
+            mitre_mapping="",
+
+            iocs="",
+
+            business_impact="",
+
+            containment_actions="",
+
+            eradication_steps="",
+
+            recovery_plan="",
+
+            lessons_learned="",
+
+            risk="Unknown",
+
+            confidence=incident.confidence,
+
+            status="Open",
+
+            assigned_to=None,
         )
 
         db.add(investigation)
+        db.flush()
+
+        return investigation
+
+    @staticmethod
+    def get(
+        db: Session,
+        investigation_id: int,
+    ) -> Investigation | None:
+
+        return (
+            db.query(Investigation)
+            .filter(
+                Investigation.id == investigation_id
+            )
+            .first()
+        )
+
+    @staticmethod
+    def close(
+        db: Session,
+        investigation: Investigation,
+    ) -> Investigation:
+
+        investigation.status = "Closed"
+
+        db.commit()
+        db.refresh(investigation)
+
+        return investigation
+
+    @staticmethod
+    def reopen(
+        db: Session,
+        investigation: Investigation,
+    ) -> Investigation:
+
+        investigation.status = "Open"
+
+        db.commit()
+        db.refresh(investigation)
+
+        return investigation
+
+    @staticmethod
+    def update_report(
+        db: Session,
+        investigation: Investigation,
+        executive_summary: str,
+        technical_analysis: str,
+        attack_story: str,
+        mitre_mapping: str,
+        iocs: str,
+        business_impact: str,
+        containment_actions: str,
+        eradication_steps: str,
+        recovery_plan: str,
+        lessons_learned: str,
+        risk: str,
+        confidence: float,
+    ) -> Investigation:
+
+        investigation.executive_summary = executive_summary
+        investigation.technical_analysis = technical_analysis
+        investigation.attack_story = attack_story
+        investigation.mitre_mapping = mitre_mapping
+        investigation.iocs = iocs
+        investigation.business_impact = business_impact
+        investigation.containment_actions = containment_actions
+        investigation.eradication_steps = eradication_steps
+        investigation.recovery_plan = recovery_plan
+        investigation.lessons_learned = lessons_learned
+        investigation.risk = risk
+        investigation.confidence = confidence
+
+        TimelineService.add_event(
+            db=db,
+            investigation=investigation,
+            event_type="INVESTIGATION_UPDATED",
+            description="Investigation report updated."
+        )
+
         db.commit()
         db.refresh(investigation)
 

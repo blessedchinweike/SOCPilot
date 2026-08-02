@@ -1,4 +1,4 @@
-from app.ai.provider import AIProvider
+from app.ai.ollama import Ollama
 from app.ai.explain import ExplainableAI
 
 class InvestigationAI:
@@ -141,5 +141,5 @@ Respond ONLY with valid JSON.
 }}
 """
 
-        ai_response = AIProvider.generate_json(prompt)
+        ai_response = Ollama.generate_json(prompt)
         return ExplainableAI.explain(incident, ai_response)

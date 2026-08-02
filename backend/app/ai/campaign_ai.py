@@ -1,4 +1,4 @@
-from app.ai.provider import AIProvider
+from app.ai.ollama import Ollama
 
 
 class CampaignAI:
@@ -34,23 +34,44 @@ Destination IP:
             ]
         )
 
-        prompt = f"""
-You are a Tier-3 SOC Analyst.
+        system_prompt = """
+You are SOCPilot.
 
-Analyze these incidents and determine whether they belong to one cyber attack campaign.
+You are a Senior Security Operations Center (SOC) analyst.
 
-{summary}
+Your job is to determine whether multiple incidents belong to the same attack campaign.
 
-Return ONLY JSON.
+Consider:
 
-{{
-    "name":"",
-    "summary":"",
-    "risk":"",
-    "confidence":95,
-    "attack_type":"",
-    "recommendations":[]
-}}
+- MITRE ATT&CK techniques
+- Tactics
+- Source IPs
+- Destination IPs
+- Attack patterns
+- Severity
+- Timing
+
+Respond ONLY with valid JSON.
+
+Return exactly:
+
+{
+    "name": "",
+    "summary": "",
+    "risk": "",
+    "confidence": 0,
+    "attack_type": "",
+    "recommendations": []
+}
 """
 
-        return AIProvider.generate_json(prompt)
+        user_prompt = f"""
+Analyze the following incidents.
+
+{summary}
+"""
+
+        return Ollama.generate_json(
+            system_prompt,
+            user_prompt,
+        )

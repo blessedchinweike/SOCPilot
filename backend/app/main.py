@@ -44,11 +44,16 @@ from app.api.response import router as response_router
 from app.api.approval import router as approval_router
 from app.api.report import router as report_router
 from app.api.metrics import router as metrics_router
+from app.api.analysis import router as analysis_router
 
 # ==============================
 # Database Initialization
 # ==============================
-
+print("=" * 80)
+print("DATABASE:", engine.url)
+print("REGISTERED TABLES:")
+print(list(Base.metadata.tables.keys()))
+print("=" * 80)
 Base.metadata.create_all(bind=engine)
 
 # ==============================
@@ -130,3 +135,4 @@ app.include_router(response_router)
 app.include_router(approval_router)
 app.include_router(report_router)
 app.include_router(metrics_router)
+app.include_router(analysis_router)

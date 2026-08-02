@@ -1,49 +1,17 @@
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
+import json
 
 from app.db.database import get_db
-from app.models.investigation import Investigation
+
+from app.models.incident_analysis import IncidentAnalysis
+
 from app.services.incident_service import IncidentService
-from app.services.investigation_service import InvestigationService
 
 router = APIRouter(
     prefix="/investigation",
     tags=["AI Investigation"],
 )
-
-
-@router.get("/")
-def investigate_all(
-    db: Session = Depends(get_db),
-):
-
-    incidents = IncidentService.get_all(db)
-
-    results = []
-
-    for incident in incidents:
-
-        investigation = InvestigationService.investigate(
-            db,
-            incident,
-        )
-
-        results.append(
-            {
-                "incident": incident.model_dump(),
-                "risk": investigation.risk,
-                "confidence": investigation.confidence,
-                "summary": investigation.summary,
-                "impact": investigation.impact,
-                "recommendations": (
-                    investigation.recommendations.split("\n")
-                    if investigation.recommendations
-                    else []
-                ),
-            }
-        )
-
-    return results
 
 
 @router.get("/{incident_id}")
@@ -52,40 +20,103 @@ def get_investigation(
     db: Session = Depends(get_db),
 ):
 
-    investigation = (
-        db.query(Investigation)
-        .filter(
-            Investigation.incident_id == incident_id
-        )
-        .first()
-    )
-
-    if not investigation:
-        raise HTTPException(
-            status_code=404,
-            detail="Investigation not found",
-        )
-
-    incident = IncidentService.get_one(
+    incident = IncidentService.get(
         db,
         incident_id,
     )
 
-    if not incident:
+    if incident is None:
         raise HTTPException(
             status_code=404,
             detail="Incident not found",
         )
 
+    analysis = (
+        db.query(IncidentAnalysis)
+        .filter(
+            IncidentAnalysis.incident_id == incident_id
+        )
+        .first()
+    )
+
+    if analysis is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Analysis not found",
+        )
+
     return {
-        "incident": incident.model_dump(),
-        "risk": investigation.risk,
-        "confidence": investigation.confidence,
-        "summary": investigation.summary,
-        "impact": investigation.impact,
-        "recommendations": (
-            investigation.recommendations.split("\n")
-            if investigation.recommendations
-            else []
+
+        "incident": {
+
+            "id": incident.id,
+
+            "title": incident.title,
+
+            "description": incident.description,
+
+            "severity": incident.severity,
+
+            "confidence": incident.confidence,
+
+            "source_ip": incident.source_ip,
+
+            "destination_ip": incident.destination_ip,
+
+            "mitre_technique": incident.mitre_technique,
+
+            "mitre_name": incident.mitre_name,
+
+            "mitre_tactic": incident.mitre_tactic,
+
+        },
+
+        "executive_summary": analysis.executive_summary,
+
+        "technical_summary": analysis.technical_summary,
+
+        "root_cause": analysis.root_cause,
+
+        "attack_story": analysis.attack_story,
+
+        "attack_chain": json.loads(
+            analysis.attack_chain or "[]"
         ),
+
+        "mitre_analysis": json.loads(
+            analysis.mitre_analysis or "[]"
+        ),
+
+        "ioc_summary": json.loads(
+            analysis.ioc_summary or "[]"
+        ),
+
+        "affected_assets": json.loads(
+            analysis.affected_assets or "[]"
+        ),
+
+        "business_impact": analysis.business_impact,
+
+        "severity": analysis.severity,
+
+        "confidence": analysis.confidence,
+
+        "recommendations": json.loads(
+            analysis.recommendations or "[]"
+        ),
+
+        "containment": json.loads(
+            analysis.containment or "[]"
+        ),
+
+        "eradication": json.loads(
+            analysis.eradication or "[]"
+        ),
+
+        "recovery": json.loads(
+            analysis.recovery or "[]"
+        ),
+
+        "lessons_learned": analysis.lessons_learned,
+
     }

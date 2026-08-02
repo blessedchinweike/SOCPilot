@@ -1,7 +1,7 @@
 from app.schemas.normalized_event import NormalizedEvent
 
 
-def normalize_wazuh_alert(alert: dict) -> NormalizedEvent:
+def normalize_alert(alert: dict) -> NormalizedEvent:
     mitre = None
 
     if "mitre" in alert["rule"]:

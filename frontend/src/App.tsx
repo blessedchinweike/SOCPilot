@@ -18,6 +18,10 @@ import ReportsPage from "./pages/ReportsPage";
 
 import SettingsPage from "./pages/SettingsPage";
 
+import AttackGraphPage from "./pages/AttackGraphPage";
+
+import CopilotPage from "./pages/CopilotPage";
+
 function App() {
 
     return (
@@ -48,7 +52,7 @@ function App() {
 
                 <Route
 
-                    path="/investigation"
+                    path="/investigation/:id"
 
                     element={<InvestigationPage />}
 
@@ -83,6 +87,22 @@ function App() {
                     path="/settings"
 
                     element={<SettingsPage />}
+
+                />
+
+                <Route
+
+                    path="/attack-graph"
+
+                    element={<AttackGraphPage />}
+
+                />
+
+                <Route
+
+                    path="/copilot"
+
+                    element={<CopilotPage />}
 
                 />
 

@@ -1,15 +1,13 @@
 from sqlalchemy import (
     Column,
     Integer,
-    String,
-    Float,
     Text,
+    Float,
     DateTime,
     ForeignKey,
 )
-
-from sqlalchemy.sql import func
 from sqlalchemy.orm import relationship
+from sqlalchemy.sql import func
 
 from app.db.database import Base
 
@@ -23,26 +21,84 @@ class Investigation(Base):
     incident_id = Column(
         Integer,
         ForeignKey("incidents.id"),
-        nullable=False,
         unique=True,
+        nullable=False,
     )
 
-    risk = Column(String(50))
+    # ==========================
+    # AI Report
+    # ==========================
+
+    executive_summary = Column(Text)
+
+    technical_analysis = Column(Text)
+
+    attack_story = Column(Text)
+
+    mitre_mapping = Column(Text)
+
+    iocs = Column(Text)
+
+    business_impact = Column(Text)
+
+    containment_actions = Column(Text)
+
+    eradication_steps = Column(Text)
+
+    recovery_plan = Column(Text)
+
+    lessons_learned = Column(Text)
+
+    # ==========================
+    # AI Scores
+    # ==========================
+
+    risk = Column(Text)
 
     confidence = Column(Float)
 
-    summary = Column(Text)
+    # ==========================
+    # Workflow
+    # ==========================
 
-    impact = Column(Text)
+    status = Column(
+        Text,
+        default="Open",
+    )
 
-    recommendations = Column(Text)
+    assigned_to = Column(Text)
+
+    # ==========================
+    # Metadata
+    # ==========================
 
     created_at = Column(
         DateTime(timezone=True),
         server_default=func.now(),
     )
 
+    updated_at = Column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+        onupdate=func.now(),
+    )
+
     incident = relationship(
         "Incident",
         back_populates="investigation",
     )
+    timeline = relationship(
+    "TimelineEvent",
+    back_populates="investigation",
+    cascade="all, delete-orphan",
+)
+    notes = relationship(
+    "IncidentNote",
+    back_populates="investigation",
+    cascade="all, delete-orphan",
+)
+    embedding = relationship(
+    "InvestigationEmbedding",
+    uselist=False,
+    back_populates="investigation",
+)

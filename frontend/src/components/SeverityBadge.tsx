@@ -1,35 +1,48 @@
-interface Props {
+import { colors } from "../styles/theme";
+
+export default function SeverityBadge({
+    severity,
+}: {
     severity: string;
-}
+}) {
 
-function SeverityBadge({ severity }: Props) {
-    const colors = {
-        critical: "#dc2626",
-        high: "#ea580c",
-        medium: "#ca8a04",
-        low: "#16a34a",
-    };
+    let color = colors.success;
 
-    const color =
-        colors[
-            severity.toLowerCase() as keyof typeof colors
-        ] ?? "#64748b";
+    if (severity === "Critical")
+        color = colors.danger;
+
+    else if (severity === "High")
+        color = "#fb923c";
+
+    else if (severity === "Medium")
+        color = colors.warning;
 
     return (
-        <span
-            style={{
-                background: color,
-                color: "white",
-                padding: "8px 18px",
-                borderRadius: "25px",
-                fontWeight: "bold",
-                letterSpacing: "1px",
-                fontSize: "14px",
-            }}
-        >
-            {severity.toUpperCase()}
-        </span>
-    );
-}
 
-export default SeverityBadge;
+        <span
+
+            style={{
+
+                background: color,
+
+                color: "white",
+
+                padding: "6px 12px",
+
+                borderRadius: 20,
+
+                fontWeight: 700,
+
+                fontSize: 12,
+
+            }}
+
+        >
+
+            {severity}
+
+        </span>
+
+    );
+
+}

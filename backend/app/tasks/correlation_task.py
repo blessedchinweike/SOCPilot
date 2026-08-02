@@ -1,4 +1,5 @@
 import asyncio
+import traceback
 
 from sqlalchemy.orm import Session
 
@@ -19,6 +20,8 @@ async def correlation_loop():
         except Exception as e:
 
             print(f"[Correlation Worker] {e}")
+
+            traceback.print_exc()
 
         finally:
 

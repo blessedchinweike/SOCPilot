@@ -2,12 +2,14 @@ from sqlalchemy import (
     Column,
     Integer,
     String,
+    Float,
+    Text,
     DateTime,
     ForeignKey,
 )
 
-from sqlalchemy.sql import func
 from sqlalchemy.orm import relationship
+from sqlalchemy.sql import func
 
 from app.db.database import Base
 
@@ -16,7 +18,7 @@ class IncidentMemory(Base):
 
     __tablename__ = "incident_memory"
 
-    id = Column(Integer, primary_key=True)
+    id = Column(Integer, primary_key=True, index=True)
 
     incident_id = Column(
         Integer,
@@ -24,19 +26,29 @@ class IncidentMemory(Base):
         nullable=False,
     )
 
-    source_ip = Column(String)
+    summary = Column(Text, nullable=False)
 
-    username = Column(String)
+    source_ip = Column(String(45))
 
-    hostname = Column(String)
+    destination_ip = Column(String(45))
 
-    mitre_technique = Column(String)
+    username = Column(String(100))
+
+    hostname = Column(String(100))
+
+    mitre_technique = Column(String(100))
+
+    severity = Column(String(30))
+
+    confidence = Column(Float)
+
+    # JSON string for now.
+    # Later we'll migrate this to pgvector Vector(768)
+    embedding = Column(Text)
 
     created_at = Column(
         DateTime(timezone=True),
         server_default=func.now(),
     )
 
-    incident = relationship(
-        "Incident",
-    )
+    incident = relationship("Incident")

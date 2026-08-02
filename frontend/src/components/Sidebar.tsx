@@ -1,3 +1,4 @@
+import { Bot } from "lucide-react";
 import { NavLink } from "react-router-dom";
 
 const menu = [
@@ -12,7 +13,22 @@ const menu = [
         path: "/incidents",
     },
     {
+        name: "AI Copilot",
+        icon: Bot,
+        path: "/copilot",
+    },
+    {
+        icon: "🧬",
+        title: "Attack Graph",
+        path: "/attack-graph",
+    },
+    {
         icon: "🧠",
+        title: "Investigation",
+        path: "/investigation",
+    },
+    {
+        icon: "⚡",
         title: "Investigation",
         path: "/investigation",
     },
@@ -37,6 +53,23 @@ const menu = [
         path: "/settings",
     },
 ];
+
+function renderMenuIcon(icon: string | typeof Bot) {
+    if (typeof icon === "string") {
+        return (
+            <span
+                style={{
+                    fontSize: "22px",
+                }}
+            >
+                {icon}
+            </span>
+        );
+    }
+
+    const IconComponent = icon;
+    return <IconComponent size={22} color="currentColor" />;
+}
 
 function Sidebar() {
     return (
@@ -114,15 +147,9 @@ function Sidebar() {
                                 fontWeight: 600,
                             })}
                         >
-                            <span
-                                style={{
-                                    fontSize: "22px",
-                                }}
-                            >
-                                {item.icon}
-                            </span>
+                            {renderMenuIcon(item.icon)}
 
-                            {item.title}
+                            {item.title ?? item.name}
                         </NavLink>
                     ))}
                 </nav>

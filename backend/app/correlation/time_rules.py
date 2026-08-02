@@ -1,6 +1,7 @@
 from datetime import timedelta
 
 from app.models.alert import Alert
+from app.models.timeline import TimelineEvent
 
 
 def within_time_window(

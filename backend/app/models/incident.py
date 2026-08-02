@@ -10,7 +10,6 @@ from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
 
 from app.db.database import Base
-from app.models.campaign import Campaign
 
 
 class Incident(Base):
@@ -130,4 +129,29 @@ class Incident(Base):
         "IncidentNote",
         back_populates="incident",
         cascade="all, delete-orphan",
+    )
+
+    evidence = relationship(
+        "Evidence",
+        back_populates="incident",
+        cascade="all, delete-orphan",
+    )
+
+    enrichments = relationship(
+        "Enrichment",
+        back_populates="incident",
+        cascade="all, delete-orphan",
+    )
+
+    analysis = relationship(
+    "IncidentAnalysis",
+    back_populates="incident",
+    uselist=False,
+    cascade="all, delete-orphan",
+    )
+
+    timeline = relationship(
+    "TimelineEvent",
+    back_populates="incident",
+    cascade="all, delete-orphan",
     )

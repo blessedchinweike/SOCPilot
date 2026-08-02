@@ -21,7 +21,15 @@ class IncidentNote(Base):
         Integer,
         ForeignKey("incidents.id"),
     )
+    investigation_id = Column(
+        Integer,
+        ForeignKey("investigations.id"),
+)
 
+    investigation = relationship(
+        "Investigation",
+        back_populates="notes",
+)
     author = Column(
         String,
         default="Analyst",

@@ -1,25 +1,50 @@
-from app.timeline.builder import TimelineBuilder
+from sqlalchemy.orm import Session
+
+from app.models.timeline import TimelineEvent
+from app.models.investigation import Investigation
 
 
 class TimelineService:
 
     @staticmethod
-    def build(incident):
-        """
-        Build the investigation timeline for an incident.
+    def add_event(
+        db: Session,
+        investigation: Investigation,
+        event_type: str,
+        description: str,
+    ):
 
-        This service acts as the bridge between the API
-        and the timeline engine. Later it can enrich the
-        timeline with:
+        event = TimelineEvent(
 
-        • Wazuh alerts
-        • Investigation notes
-        • AI actions
-        • Response playbooks
-        • Analyst activity
+            investigation_id=investigation.id,
 
-        """
+            incident_id=investigation.incident_id,
 
-        return TimelineBuilder.build(
-            incident
+            event_type=event_type,
+
+            description=description,
+
+        )
+
+        db.add(event)
+
+        db.flush()
+
+        return event
+
+    @staticmethod
+    def get_events(
+        db: Session,
+        investigation_id: int,
+    ):
+
+        return (
+            db.query(TimelineEvent)
+            .filter(
+                TimelineEvent.investigation_id == investigation_id
+            )
+            .order_by(
+                TimelineEvent.created_at.asc()
+            )
+            .all()
         )

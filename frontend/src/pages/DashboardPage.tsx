@@ -152,7 +152,7 @@ function DashboardPage(){
                             fontSize:"32px"
                         }}
                     >
-                        🛡 SOCPilot SOC Dashboard
+                        🛡SOC Dashboard
                     </h1>
 
 
@@ -269,9 +269,6 @@ function DashboardPage(){
 
                 <div className="panel">
 
-                    <h2>
-                        🚨 Severity Distribution
-                    </h2>
 
                     <SeverityChart
                         severity={
@@ -285,9 +282,6 @@ function DashboardPage(){
 
                 <div className="panel">
 
-                    <h2>
-                        🎯 MITRE ATT&CK Activity
-                    </h2>
 
 
                     <MitreChart
@@ -317,10 +311,6 @@ function DashboardPage(){
 
 
                 <div className="panel">
-
-                    <h2>
-                        🌍 Top Source IPs
-                    </h2>
 
 
                     <TopIPChart

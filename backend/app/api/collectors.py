@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 
-from app.collectors.wazuh import normalize_wazuh_alert
+from app.collectors.wazuh import NormalizedEvent
 from app.db.database import get_db
 from app.services.event_service import save_event
 
@@ -23,7 +23,7 @@ def receive_alert(
     return confirmation.
     """
 
-    event = normalize_wazuh_alert(payload)
+    event = NormalizedEvent(**payload)
 
     saved = save_event(db, event)
 

@@ -1,59 +1,42 @@
-from typing import Any
+from app.services.memory_service import MemoryService
 
 
 class ContextBuilder:
 
     @staticmethod
-    def build(incident) -> dict[str, Any]:
-        """
-        Build the complete context supplied to the LLM.
+    def build(
+        db,
+        incident,
+    ):
 
-        Every AI feature uses this context.
-        """
+        memory = MemoryService.find_similar(
+            db=db,
+            incident=incident,
+            limit=5,
+        )
+
+        previous_incidents = []
+
+        for item in memory:
+
+            previous_incidents.append({
+
+                "summary": item.summary,
+
+                "severity": item.severity,
+
+                "mitre": item.mitre_technique,
+
+                "source_ip": item.source_ip,
+
+                "destination_ip": item.destination_ip,
+
+            })
 
         return {
-            "incident_id": incident.incident_id,
-            "title": incident.title,
-            "severity": incident.severity,
-            "status": incident.status,
-            "confidence": incident.confidence,
-            "source_ip": incident.source_ip,
-            "destination_ip": incident.destination_ip,
-            "mitre_technique": incident.mitre_technique,
-            "alerts": incident.alerts,
-            "summary": incident.summary,
-            "first_seen": incident.first_seen,
-            "last_seen": incident.last_seen,
+
+            "incident": incident,
+
+            "previous_incidents": previous_incidents,
+
         }
-
-    @staticmethod
-    def to_markdown(context: dict) -> str:
-
-        return f"""
-Incident ID: {context['incident_id']}
-
-Title: {context['title']}
-
-Severity: {context['severity']}
-
-Status: {context['status']}
-
-Confidence: {context['confidence']}%
-
-Source IP: {context['source_ip']}
-
-Destination IP: {context['destination_ip']}
-
-MITRE Technique: {context['mitre_technique']}
-
-Number of Alerts: {context['alerts']}
-
-Summary:
-{context['summary']}
-
-First Seen:
-{context['first_seen']}
-
-Last Seen:
-{context['last_seen']}
-"""

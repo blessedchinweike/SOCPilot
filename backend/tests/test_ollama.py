@@ -1,4 +1,4 @@
-from app.ai.provider import AIProvider
+from app.ai.ollama import Ollama
 
 messages = [
     {
@@ -13,6 +13,6 @@ messages = [
 
 print("Sending request...")
 
-response = AIProvider.chat(messages)
+response = Ollama.chat(messages)
 
 print(response)

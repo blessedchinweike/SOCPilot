@@ -8,6 +8,11 @@ from .incident_note import IncidentNote
 from .incident_tag import IncidentTag
 from .response_log import ResponseLog
 from .approval import Approval
+from .evidence import Evidence
+from .enrichment import Enrichment
+from .incident_analysis import IncidentAnalysis
+from .investigation_embedding import InvestigationEmbedding
+from .copilot_conversation import CopilotConversation
 
 __all__ = [
     "Alert",
@@ -20,4 +25,9 @@ __all__ = [
     "IncidentTag",
     "ResponseLog",
     "Approval",
+    "Evidence",
+    "Enrichment",
+    "IncidentAnalysis",
+    "InvestigationEmbedding",
+    "CopilotConversation",
 ]

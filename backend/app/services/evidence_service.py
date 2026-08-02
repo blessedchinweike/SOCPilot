@@ -1,77 +1,61 @@
-from typing import Any
+from sqlalchemy.orm import Session
+
+from app.models.evidence import Evidence
+from app.evidence.builder import EvidenceBuilder
 
 
 class EvidenceService:
 
     @staticmethod
-    def collect(incident: Any) -> dict:
+    def collect(
+        db: Session,
+        incident,
+    ):
 
-        return {
+        items = EvidenceBuilder.build(incident)
 
-            "hostname": getattr(
-                incident,
-                "hostname",
-                "Unknown",
-            ),
+        evidence = []
 
-            "username": getattr(
-                incident,
-                "username",
-                "Unknown",
-            ),
+        for item in items:
 
-            "source_ip": getattr(
-                incident,
-                "source_ip",
-                "Unknown",
-            ),
+            record = Evidence(
 
-            "destination_ip": getattr(
-                incident,
-                "destination_ip",
-                "Unknown",
-            ),
+                incident_id=incident.id,
 
-            "process": getattr(
-                incident,
-                "process",
-                "powershell.exe",
-            ),
+                evidence_type=item["type"],
 
-            "parent_process": getattr(
-                incident,
-                "parent_process",
-                "explorer.exe",
-            ),
+                value=item["value"],
 
-            "command": getattr(
-                incident,
-                "command",
-                "Unknown",
-            ),
+                risk=item["risk"],
 
-            "filename": getattr(
-                incident,
-                "filename",
-                "Unknown",
-            ),
+                source="Correlation Engine",
 
-            "file_hash": getattr(
-                incident,
-                "file_hash",
-                "Unknown",
-            ),
+            )
 
-            "registry_key": getattr(
-                incident,
-                "registry_key",
-                "N/A",
-            ),
+            db.add(record)
 
-            "service": getattr(
-                incident,
-                "service",
-                "N/A",
-            ),
+            evidence.append(record)
 
-        }
+        db.flush()
+
+        return evidence
+
+    @staticmethod
+    def get_by_incident(
+        db: Session,
+        incident_id: int,
+    ):
+
+        return (
+
+            db.query(Evidence)
+
+            .filter(
+
+                Evidence.incident_id == incident_id
+
+            )
+
+            .all()
+
+        )
